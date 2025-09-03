@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+    <title>Modern Teleprompter</title>
+
+    <meta name="author" content="diego ivan perea montealegre" />
+    <meta
+      name="description"
+      content="Simple modern Teleprompter for desktop and mobile devices."
+    />
+    <meta name="keywords" content="Teleprompter, desktop, mobile" />
+
+    <!-- Mobile Specific Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" sizes="192x192" href="img/icon/icon.png" />
+
+    <link
+      href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800,300"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <link rel="stylesheet" href="css/style.css?v=1.2.0" />
+
+    <style>
+      /* Styles for custom color picker */
+      .color-picker-custom {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 10px;
+      }
+
+      .color-display-box {
+        width: 50px;
+        height: 30px;
+        border: 2px solid #9b9b9b;
+        border-radius: 4px;
+        cursor: pointer;
+        display: inline-block;
+        margin-right: 10px;
+      }
+
+      .color-palette {
+        position: absolute;
+        top: 35px;
+        left: 0;
+        background: #2b2b2b;
+        border: 1px solid #555;
+        border-radius: 8px;
+        padding: 10px;
+        z-index: 1000;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+
+      .color-option {
+        width: 30px;
+        height: 30px;
+        border: 2px solid #555;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .color-option:hover {
+        transform: scale(1.1);
+        border-color: #fff;
+      }
+
+      .close-palette {
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 5px 10px;
+        cursor: pointer;
+        width: 100%;
+      }
+
+      .close-palette:hover {
+        background: #c82333;
+      }
+    </style>
+  </head>
+  <body id="gui">
+    <div id="count_down"></div>
+    <div class="error_continer p-2" id="error_continer">
+      <div class="alert alert-danger mx-auto" id="error" role="alert">
+        <span>Error message will appear here</span>
+        <button
+          type="button"
+          class="btn-close float-end"
+          aria-label="Close"
+        ></button>
+      </div>
+    </div>
+    <aside class="bd-sidebar">
+      <div
+        id="offcanvas"
+        class="offcanvas offcanvas-start show"
+        tabindex="-1"
+        data-bs-scroll="true"
+        data-bs-backdrop="false"
+        aria-labelledby="offcanvasResponsiveLabel"
+      >
+        <div class="offcanvas-header text-center">
+          <h1
+            class="offcanvas-title text-center text-primary"
+            id="offcanvasResponsiveLabel"
+          >
+            <a
+              class="text-decoration-none"
+              id="start_prompter"
+              href="#"
+              onclick="return false;"
+              ><i class="bi bi-play-circle play"></i> Start</a
+            >
+          </h1>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="offcanvas"
+            data-bs-target="#offcanvas"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="offcanvas-body ps-0 pe-0">
+          <div class="text-secondary copyright">
+            <a
+              href="https://github.com/diegoperea20"
+              class="text-decoration-none link-secondary"
+              target="_blank"
+              >By Diego Ivan Perea Montealegre © 2025</a
+            >
+          </div>
+
+          <div class="accordion accordion-flush" id="afMenu">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#flush-1"
+                  aria-expanded="true"
+                  aria-controls="flush-1"
+                >
+                  <i class="bi bi-pip me-2"></i>Teleprompter settings
+                </button>
+              </h2>
+              <div id="flush-1" class="accordion-collapse collapse show">
+                <div class="accordion-body">
+                  <div class="mb-2">
+                    <label class="speed_label" for="speed"
+                      >Scroll speed <span>(20)</span></label
+                    >
+                    <input
+                      type="range"
+                      class="form-range"
+                      id="speed"
+                      min="1"
+                      max="80"
+                    />
+                  </div>
+
+                  <div class="mb-2">
+                    <label class="prompter_width_label" for="prompter_width"
+                      >Prompt width <span>(100%)</span></label
+                    >
+                    <input
+                      type="range"
+                      class="form-range"
+                      id="prompter_width"
+                      min="20"
+                      max="100"
+                    />
+                  </div>
+
+                  <div class="form-check form-switch">
+                    <input
+                      id="flipx"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="flipx"
+                      >Flip text horizontaly</label
+                    >
+                  </div>
+
+                  <div class="form-check form-switch mb-2">
+                    <input
+                      id="flipy"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="flipy"
+                      >Flip text verticaly</label
+                    >
+                  </div>
+
+                  <div class="form-check form-switch mb-3">
+                    <input
+                      id="text_lock"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="text_lock"
+                      >Lock text editing</label
+                    >
+                  </div>
+
+                  <div class="d-grid gap-2">
+                    <button
+                      id="reset_default_settings"
+                      class="btn btn-outline-secondary btn-sm"
+                      type="button"
+                    >
+                      <i class="bi bi-arrow-clockwise"></i>
+                      Default Values
+                    </button>
+                    <small class="form-text text-muted text-center">
+                      Restores speed, size, width and all configurations
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#flush-2"
+                  aria-expanded="false"
+                  aria-controls="flush-2"
+                >
+                  <i class="bi bi-palette me-2"></i>Content legibility
+                </button>
+              </h2>
+              <div id="flush-2" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                  <div class="mb-2">
+                    <label class="font_size_label" for="font_size"
+                      >Font Size <span>(60)</span></label
+                    >
+                    <input
+                      type="range"
+                      class="form-range"
+                      id="font_size"
+                      min="16"
+                      max="120"
+                    />
+                  </div>
+
+                  <div class="form-check form-switch mb-2">
+                    <input
+                      id="font_bold"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="font_bold"
+                      >Bold text</label
+                    >
+                  </div>
+
+                  <!-- Custom text color selector -->
+                  <div class="mb-3">
+                    <label class="form-label">Text color</label>
+                    <div
+                      class="color-picker-custom"
+                      id="text-color-picker-container"
+                    >
+                      <div
+                        class="color-display-box"
+                        id="text-color-display"
+                        onclick="toggleColorPalette('text')"
+                        style="background: #ffffff"
+                      ></div>
+                      <div
+                        class="color-palette"
+                        id="text-color-palette"
+                        style="display: none"
+                      >
+                        <div class="color-grid">
+                          <div
+                            class="color-option"
+                            data-color="#000000"
+                            style="background: #000000"
+                            onclick="selectCustomColor('#000000', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#333333"
+                            style="background: #333333"
+                            onclick="selectCustomColor('#333333', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#666666"
+                            style="background: #666666"
+                            onclick="selectCustomColor('#666666', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#999999"
+                            style="background: #999999"
+                            onclick="selectCustomColor('#999999', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#cccccc"
+                            style="background: #cccccc"
+                            onclick="selectCustomColor('#cccccc', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#e2e2e2"
+                            style="background: #e2e2e2"
+                            onclick="selectCustomColor('#e2e2e2', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ffffff"
+                            style="background: #ffffff"
+                            onclick="selectCustomColor('#ffffff', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ff0000"
+                            style="background: #ff0000"
+                            onclick="selectCustomColor('#ff0000', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#00ff00"
+                            style="background: #00ff00"
+                            onclick="selectCustomColor('#00ff00', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#0000ff"
+                            style="background: #0000ff"
+                            onclick="selectCustomColor('#0000ff', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ffff00"
+                            style="background: #ffff00"
+                            onclick="selectCustomColor('#ffff00', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ff00ff"
+                            style="background: #ff00ff"
+                            onclick="selectCustomColor('#ff00ff', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#00ffff"
+                            style="background: #00ffff"
+                            onclick="selectCustomColor('#00ffff', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ff58ee"
+                            style="background: #ff58ee"
+                            onclick="selectCustomColor('#ff58ee', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ffa500"
+                            style="background: #ffa500"
+                            onclick="selectCustomColor('#ffa500', 'text')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#800080"
+                            style="background: #800080"
+                            onclick="selectCustomColor('#800080', 'text')"
+                          ></div>
+                        </div>
+                        <button
+                          class="close-palette"
+                          onclick="closeColorPalette('text')"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Custom background color selector -->
+                  <div class="mb-3">
+                    <label class="form-label">Background color</label>
+                    <div
+                      class="color-picker-custom"
+                      id="background-color-picker-container"
+                    >
+                      <div
+                        class="color-display-box"
+                        id="background-color-display"
+                        onclick="toggleColorPalette('background')"
+                        style="background: #000000"
+                      ></div>
+                      <div
+                        class="color-palette"
+                        id="background-color-palette"
+                        style="display: none"
+                      >
+                        <div class="color-grid">
+                          <div
+                            class="color-option"
+                            data-color="#000000"
+                            style="background: #000000"
+                            onclick="selectCustomColor('#000000', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#333333"
+                            style="background: #333333"
+                            onclick="selectCustomColor('#333333', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#666666"
+                            style="background: #666666"
+                            onclick="selectCustomColor('#666666', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#999999"
+                            style="background: #999999"
+                            onclick="selectCustomColor('#999999', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#cccccc"
+                            style="background: #cccccc"
+                            onclick="selectCustomColor('#cccccc', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#e2e2e2"
+                            style="background: #e2e2e2"
+                            onclick="selectCustomColor('#e2e2e2', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ffffff"
+                            style="background: #ffffff"
+                            onclick="selectCustomColor('#ffffff', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ff0000"
+                            style="background: #ff0000"
+                            onclick="selectCustomColor('#ff0000', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#00ff00"
+                            style="background: #00ff00"
+                            onclick="selectCustomColor('#00ff00', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#0000ff"
+                            style="background: #0000ff"
+                            onclick="selectCustomColor('#0000ff', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ffff00"
+                            style="background: #ffff00"
+                            onclick="selectCustomColor('#ffff00', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ff00ff"
+                            style="background: #ff00ff"
+                            onclick="selectCustomColor('#ff00ff', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#00ffff"
+                            style="background: #00ffff"
+                            onclick="selectCustomColor('#00ffff', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ff58ee"
+                            style="background: #ff58ee"
+                            onclick="selectCustomColor('#ff58ee', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#ffa500"
+                            style="background: #ffa500"
+                            onclick="selectCustomColor('#ffa500', 'background')"
+                          ></div>
+                          <div
+                            class="color-option"
+                            data-color="#800080"
+                            style="background: #800080"
+                            onclick="selectCustomColor('#800080', 'background')"
+                          ></div>
+                        </div>
+                        <button
+                          class="close-palette"
+                          onclick="closeColorPalette('background')"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#flush-3"
+                  aria-expanded="false"
+                  aria-controls="flush-3"
+                >
+                  <i class="bi bi-sliders me-2"></i>Extra options
+                </button>
+              </h2>
+              <div id="flush-3" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                  <div class="mb-2">
+                    <div class="form-check form-switch">
+                      <input
+                        id="marker_enabled"
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                      />
+                      <label
+                        class="form-check-label marker_position_label"
+                        for="marker_enabled"
+                        >Cue indicator <span>(35%)</span></label
+                      >
+                    </div>
+                    <input
+                      type="range"
+                      class="form-range"
+                      id="marker_position"
+                      min="10"
+                      max="90"
+                    />
+                  </div>
+
+                  <div class="form-check form-switch mb-2">
+                    <input
+                      id="reading_timer"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="reading_timer"
+                      >Show reading time</label
+                    >
+                  </div>
+
+                  <div class="mb-2">
+                    <p class="mb-1">Countdown before start</p>
+                    <input
+                      type="radio"
+                      class="btn-check"
+                      name="start_delay"
+                      id="count_down_sec_0"
+                      value="0"
+                      autocomplete="off"
+                    />
+                    <label
+                      class="btn btn-outline-primary btn-sm"
+                      for="count_down_sec_0"
+                      >0 sec</label
+                    >
+
+                    <input
+                      type="radio"
+                      class="btn-check"
+                      name="start_delay"
+                      id="count_down_sec_3"
+                      value="3"
+                      autocomplete="off"
+                    />
+                    <label
+                      class="btn btn-outline-primary btn-sm"
+                      for="count_down_sec_3"
+                      >3 sec</label
+                    >
+
+                    <input
+                      type="radio"
+                      class="btn-check"
+                      name="start_delay"
+                      id="count_down_sec_5"
+                      value="5"
+                      autocomplete="off"
+                    />
+                    <label
+                      class="btn btn-outline-primary btn-sm"
+                      for="count_down_sec_5"
+                      >5 sec</label
+                    >
+
+                    <input
+                      type="radio"
+                      class="btn-check"
+                      name="start_delay"
+                      id="count_down_sec_10"
+                      value="10"
+                      autocomplete="off"
+                    />
+                    <label
+                      class="btn btn-outline-primary btn-sm"
+                      for="count_down_sec_10"
+                      >10 sec</label
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button
+                  class="accordion-button collapsed"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#flush-6"
+                  aria-expanded="false"
+                  aria-controls="flush-6"
+                >
+                  <i class="bi bi-eye-slash me-2"></i>Invisible Mode Pro
+                </button>
+              </h2>
+              <div id="flush-6" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                  <div class="alert alert-info" role="alert">
+                    <small>
+                      <i class="bi bi-info-circle"></i>
+                      Advanced features for video calls and presentations
+                    </small>
+                  </div>
+
+                  <div class="form-check form-switch mb-2">
+                    <input
+                      id="invisible_mode"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="invisible_mode">
+                      👻 Invisible Mode
+                    </label>
+                    <small class="form-text text-muted d-block">
+                      Does not appear when sharing screen in video calls
+                    </small>
+                  </div>
+
+                  <div class="form-check form-switch mb-2">
+                    <input
+                      id="always_on_top"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                    />
+                    <label class="form-check-label" for="always_on_top">
+                      📌 Always On Top
+                    </label>
+                    <small class="form-text text-muted d-block">
+                      Keeps the teleprompter visible above other applications
+                    </small>
+                  </div>
+
+                  <div class="mb-2">
+                    <label class="opacity_label" for="window_opacity">
+                      🎭 Transparency <span id="opacity_value">(100%)</span>
+                    </label>
+                    <input
+                      type="range"
+                      class="form-range"
+                      id="window_opacity"
+                      min="10"
+                      max="100"
+                      value="100"
+                    />
+                    <small class="form-text text-muted">
+                      Adjust opacity for greater discretion
+                    </small>
+                  </div>
+
+                  <div class="d-grid gap-2">
+                    <button
+                      id="presentation_mode"
+                      class="btn btn-primary"
+                      type="button"
+                    >
+                      <i class="bi bi-camera-video"></i>
+                      🎬 Presentation Mode
+                    </button>
+                    <small class="form-text text-muted text-center">
+                      Combines: Invisible + Always On Top + Full Screen
+                    </small>
+                  </div>
+
+                  <div class="mt-3">
+                    <h6>Keyboard Shortcuts:</h6>
+                    <small class="text-muted">
+                      <kbd>Ctrl+I</kbd> - Toggle Invisible<br />
+                      <kbd>Ctrl+T</kbd> - Toggle Always On Top<br />
+                      <kbd>Ctrl+P</kbd> - Presentation Mode<br />
+                      <kbd>F11</kbd> - Full Screen
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <article>
+      <div class="container-fluid text-right position-fixed play_menu">
+        <div class="row">
+          <div class="col-auto me-auto">
+            <button
+              id="menu_burger_icon"
+              class="btn btn-link"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#offcanvas"
+              aria-controls="offcanvas"
+            >
+              <i class="bi bi-list fs-1 text-secondary"></i>
+            </button>
+
+            <button
+              id="start_prompter_display"
+              class="btn btn-link"
+              type="button"
+            >
+              <i class="bi bi-play-circle fs-1"></i>
+            </button>
+
+            <button id="stop_prompter" class="btn btn-link" type="button">
+              <i class="bi bi-stop-circle fs-1"></i>
+            </button>
+          </div>
+          <div class="col-auto align-self-center">
+            <div class="timer_container text-secondary me-2 fs-2">
+              <i class="bi bi-clock-history"></i>
+              <span class="clock">00:00:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay">
+        <button id="pause_prompter" class="btn btn-link" type="button">
+          <i class="bi bi-pause-circle"></i>
+        </button>
+
+        <div class="top"></div>
+        <div class="bottom"></div>
+      </div>
+
+      <div class="teleprompter" id="teleprompter" contenteditable>
+        <p>
+          <b>Welcome to Modern Teleprompter Pro</b> - The ultimate tool for
+          professional video presentations and screen sharing!
+        </p>
+        <p>
+          <b>✨ Invisible Mode</b> - Share your screen without revealing the
+          teleprompter to your audience. Perfect for Zoom, Teams, and Meet
+          calls.
+        </p>
+        <p>
+          <b>⚡ Professional Features</b> - Control text speed, size, colors,
+          and position with intuitive sliders. All settings are automatically
+          saved.
+        </p>
+        <p>
+          <b>🎬 Presentation Mode</b> - One-click activation combines
+          invisibility, always-on-top, and full-screen for seamless
+          presentations.
+        </p>
+        <p>
+          <b>📱 Cross-Platform</b> - Works on Windows, macOS, and Linux with
+          native desktop performance.
+        </p>
+        <p><b>⌨️ Keyboard Shortcuts</b>:</p>
+        <p>
+          <kbd>Ctrl+I</kbd> - Toggle Invisible Mode<br />
+          <kbd>Ctrl+T</kbd> - Toggle Always On Top<br />
+          <kbd>Ctrl+P</kbd> - Presentation Mode<br />
+          <kbd>P</kbd> & <kbd>ESC</kbd> - Start / Stop<br />
+          <kbd>SPACE</kbd> - Pause / Resume<br />
+          <kbd>←</kbd> <kbd>→</kbd> - Adjust Speed<br />
+          <kbd>G</kbd> <kbd>F</kbd> - Change Font Size<br />
+        </p>
+        <p>
+          Edit this text directly and start presenting! All your settings will
+          be automatically saved for next time.
+        </p>
+      </div>
+
+      <i class="bi bi-chevron-double-right marker text-primary"></i>
+      <i class="bi bi-chevron-double-left marker text-primary"></i>
+    </article>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/helpers.js?v=1.1.0"></script>
+    <script src="js/script.js?v=1.2.0"></script>
+    <script src="js/invisible-mode.js?v=1.0.0"></script>
+    <script src="js/color-picker.js?v=1.0.0"></script>
+  </body>
+</html>

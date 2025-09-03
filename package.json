@@ -1,0 +1,64 @@
+{
+  "name": "modern-teleprompter",
+  "version": "2.0.0",
+  "description": "A feature packed modern Teleprompter with invisible mode for screen sharing, always on top, transparency, and presentation mode.",
+  "main": "main.js",
+  "scripts": {
+    "test": "node test/sanitizeText.test.js",
+    "test-invisible": "electron test-invisible-mode.js",
+    "test-features": "electron test-new-features.js",
+    "start": "electron .",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac",
+    "build-linux": "electron-builder --linux",
+    "dist": "npm run build"
+  },
+  "keywords": [
+    "teleprompter",
+    "electron",
+    "desktop",
+    "app"
+  ],
+  "author": "diego ivan perea montealegre",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^28.1.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.moderntelemprompter.app",
+    "productName": "Modern Teleprompter",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!test/**/*",
+      "!dist/**/*",
+      "!node_modules/.cache/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "img/icon/icon.png",
+      "publisherName": "Diego Ivan Perea Montealegre",
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Modern Teleprompter"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "img/icon/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "img/icon/icon.png"
+    }
+  }
+}
